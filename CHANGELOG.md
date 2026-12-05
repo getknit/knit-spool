@@ -53,6 +53,15 @@ document:
 
 ### Changed
 
+- **The shipped nginx configs require hybrid post-quantum TLS** (ADR 2026-12.6tee). `deploy/nginx.conf`
+  and the OpenWrt package's server block now set
+  `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1`, so a recording of a Spool's traffic
+  (scope ids, the token, tickets) stays sealed against a future quantum computer. X25519 and P-256
+  clients still connect. It needs nginx built with OpenSSL 3.5 or later. On an older one, such as
+  Debian 12's 3.0, nginx now refuses to start instead of quietly serving classical TLS; `HOSTING.md`'s
+  new "Post-quantum TLS" section lists the ways out and an `s_client` check. Caddy 2.10 and later
+  and the pinned coturn image already offered the group by default, so their configs only gain a
+  comment. `SECURITY.md` gains a section on what a recording kept for a quantum computer would expose.
 - **GraalVM native build tools 1.1.20.** The rest of this round of updates shipped in 0.8.1.
 - **The serialization plugin applies to every module.** The record codec inlined into `:daemon`
   and `:conformance` now compiles to `T.serializer()` instead of a reflective lookup by type. No

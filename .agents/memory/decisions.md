@@ -38,3 +38,4 @@ the same number. Cite an ADR by its id, exactly as its heading spells it.
 | [2026-10.fxcs](decisions/2026-10-fxcs-live-subscribers-per-scope-are.md) | live subscribers per scope are capped, the commons exempt | scopes, fan-out, abuse, egress |
 | [2026-11.bxce](decisions/2026-11-bxce-a-native-aarch64-musl-binary.md) | a native aarch64 musl binary is built with GraalVM, and the JVM dist stays the reference | build, deploy, native |
 | [2026-11.zmc3](decisions/2026-11-zmc3-openwrt-gets-a-procd-service.md) | OpenWrt gets a procd service around the prebuilt binary, bound to loopback behind nginx | deploy, openwrt, config |
+| [2026-12.6tee](decisions/2026-12-6tee-shipped-proxies-offer-hybrid-post.md) | shipped proxies offer hybrid post-quantum TLS and fail closed without it | tls, deploy, security |

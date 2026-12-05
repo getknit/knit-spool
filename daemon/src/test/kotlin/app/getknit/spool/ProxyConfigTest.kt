@@ -48,6 +48,32 @@ class ProxyConfigTest {
         )
     }
 
+    /**
+     * Every shipped proxy offers the hybrid post-quantum group first (ADR 2026-12.6tee). nginx's
+     * default follows whatever OpenSSL it was built with, so the nginx configs name the group and
+     * refuse to start on an OpenSSL without it instead of quietly serving classical-only TLS. Caddy
+     * offers it by default, so its configs may leave the list out, but one they add must lead with
+     * it: a `curves` line written for some other reason is how the default gets dropped unnoticed.
+     */
+    @Test
+    fun everyShippedProxyConfigOffersHybridPostQuantumKeyExchange() {
+        val classical =
+            seals.keys.filterNot { file ->
+                val text = repoRoot.resolve(file).readText()
+                if (file.endsWith(".conf")) {
+                    Regex("""^\s*ssl_ecdh_curve\s+X25519MLKEM768:""", RegexOption.MULTILINE).containsMatchIn(text)
+                } else {
+                    Regex("""^\s*curves\b(.*)$""", RegexOption.MULTILINE)
+                        .findAll(text)
+                        .all { it.groupValues[1].trim().startsWith("x25519mlkem768") }
+                }
+            }
+        assertTrue(
+            classical.isEmpty(),
+            "shipped proxy configs that do not lead with X25519MLKEM768 (ADR 2026-12.6tee): $classical",
+        )
+    }
+
     @Test
     fun everyProxyConfigInDeployIsOneThisTestKnows() {
         val unknown =

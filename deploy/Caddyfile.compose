@@ -15,6 +15,11 @@
 }
 
 {$SPOOL_DOMAIN} {
+	# Caddy 2.10 and later offer the hybrid post-quantum group X25519MLKEM768 by default, which is
+	# why there is no `tls { curves … }` here; coturn's turns: listener gets it from its image's
+	# OpenSSL 3.5. If you add a curves list, keep x25519mlkem768 first in it
+	# (ADR 2026-12.6tee, HOSTING.md "Post-quantum TLS").
+
 	# /metrics leaks no ciphertext but does expose scope counts and traffic shape, and
 	# the daemon only token-gates it on private Spools. Sealed at the edge by default;
 	# scrape http://spool:9470/metrics from inside the compose network instead.

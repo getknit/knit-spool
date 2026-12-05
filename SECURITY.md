@@ -112,6 +112,36 @@ lists, so the members who stay are not there. The
 operator cannot moderate individual messages — that would need the key they do not have. The one
 lever is `SPOOL_REQUIRE_MODERATION`, and it is the members' clients that pull it (below).
 
+### Against a recording kept for a quantum computer
+
+The adversary here records traffic now and decrypts it once a quantum computer can break X25519 and
+Ed25519. What that recording would give them, layer by layer:
+
+- **The connection.** TLS to a Spool carries the bearer token, any entitlement ticket and every
+  scope id a client pushes to or subscribes to. Every shipped proxy config offers the hybrid group
+  `X25519MLKEM768`, whose recording a quantum computer cannot open, and falls back to X25519 for a
+  client that does not offer it (ADR 2026-12.6tee; [`HOSTING.md`](HOSTING.md#post-quantum-tls) has
+  the check). The daemon's own listener is plaintext behind that proxy, so the proxy decides this. A
+  shipped config that, on the OpenSSL or Caddy version it states, negotiates a classical group with
+  a client offering the hybrid one is a reportable finding.
+- **What the Spool stores.** Sealed frames, each kept no longer than its scope's TTL (at most
+  `SPOOL_MAX_TTL_MS`, 7 days by default). The clients seal them, so whether a stored or recorded
+  frame stands up to a quantum computer depends on the clients' key agreement, not on this daemon:
+  a frame sealed under a classical session does not. Knit's clients are adding post-quantum key
+  agreement (ML-KEM) to their sessions, and its larger key frames ride a Spool like any other blob,
+  well under `SPOOL_MAX_BLOB`. The daemon needs no change for it.
+- **Scope ids.** A conversation's scope is derived from its session or group keys, so it is as
+  strong as the clients' key agreement. The scope two people use before they have a session is
+  derived from a static X25519 agreement between their public identity keys, and Knit's design
+  records no fix for that. Whoever later breaks X25519 can compute that scope for any two identities
+  they know and match it against scope ids they logged, learning that those two met on this Spool
+  and when. With hybrid TLS a wire recorder never sees the ids, which leaves the operator, who sees
+  every scope id by design (below), and whoever they share the store or the logs with.
+- **Signatures.** Entitlement tickets are Ed25519 and expire within a day. Forging one needs the
+  quantum computer at the time, and a recording gives an attacker nothing to decrypt. Moving tickets
+  to a post-quantum signature is a spec change, listed for Knit's next wire break. TURN credentials
+  are HMAC, which a quantum computer does not meaningfully weaken at that key size.
+
 ## Scope and known limitations
 
 Knit Spool is experimental. Several properties are **intentional design trade-offs, not
@@ -181,8 +211,9 @@ Novel issues **beyond** these documented trade-offs are in scope and welcome, in
 
 ## Hardening a deployment
 
-Not a substitute for the above, but the short list operators ask for: terminate TLS at a proxy, set
-`SPOOL_POW_BITS` on a public Spool, set `SPOOL_TOKEN` on a private one and pass it with
+Not a substitute for the above, but the short list operators ask for: terminate TLS at a proxy
+that offers hybrid post-quantum key exchange (the shipped configs do, given OpenSSL 3.5 or Caddy
+2.10), set `SPOOL_POW_BITS` on a public Spool, set `SPOOL_TOKEN` on a private one and pass it with
 `--token-file` rather than argv, keep `/metrics` off the public internet, leave
 `SPOOL_TRUST_PROXY=false` unless a proxy you control appends `X-Forwarded-For`, and cap the process
 (the shipped compose overlays do). See the README's *Deploy* and *Operating* sections. On a box

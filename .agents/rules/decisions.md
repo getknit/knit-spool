@@ -33,6 +33,7 @@ growing an explanation, that explanation belongs in the ADR.
 | the conformance runner's HTTP engine, `conformanceHttpClient`, a `ktor-client-*` dependency in `:conformance`, or how `SpoolClient` classifies a dead connection | [ADR 2026-10.3kgr](../memory/decisions/2026-10-3kgr-the-conformance-runner-speaks-websocket.md) |
 | public wording about money, supporters or ticket holders: the README's Support section, "hobby", or prose that says who pays for TURN or files | [ADR 2026-10.zm4z](../memory/decisions/2026-10-zm4z-public-copy-names-supporters.md) |
 | `graalvmNative`, `nativeCompile`, `nativeDistTar`, `-march`, `META-INF/native-image`, `scripts/native*`, the serialization plugin outside `:protocol`, `--install-exit-handlers` or `BuildInfo.runtime` | [ADR 2026-11.bxce](../memory/decisions/2026-11-bxce-a-native-aarch64-musl-binary.md) |
+| a proxy's TLS groups: `ssl_ecdh_curve`, a Caddy `curves` list, a new proxy config in `deploy/`, or the TLS of coturn's `turns:` | [ADR 2026-12.6tee](../memory/decisions/2026-12-6tee-shipped-proxies-offer-hybrid-post.md) |
 | `deploy/openwrt/`, `knit-spool.init`, `USERID`, an `.apk` or `.ipk`, `SPOOL_BIND`, or nginx on the router | [ADR 2026-11.zmc3](../memory/decisions/2026-11-zmc3-openwrt-gets-a-procd-service.md) |
 
 ## Where they live

@@ -2,6 +2,10 @@
 # Pair with SPOOL_TRUST_PROXY=true so per-IP limits see the real client address.
 # To have compose bring Caddy up too, use ./docker-compose.tls.yml + ./Caddyfile.compose.
 spool.example.com {
+	# Caddy 2.10 and later offer the hybrid post-quantum group X25519MLKEM768 by default, which is
+	# why there is no `tls { curves … }` here. If you add one, keep x25519mlkem768 first in it
+	# (ADR 2026-12.6tee, HOSTING.md "Post-quantum TLS").
+
 	# /metrics leaks no ciphertext but does expose scope counts and traffic shape, and
 	# the daemon only token-gates it on private Spools. Sealed at the edge by default;
 	# scrape http://127.0.0.1:9470/metrics on the host instead.

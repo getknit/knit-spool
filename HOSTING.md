@@ -27,6 +27,7 @@ the [README](README.md#-deploy) has the rest.
 - [Poor fits](#poor-fits)
 - [Home and self-hosted](#home-and-self-hosted)
 - [OpenWrt One, an appliance](#openwrt-one-an-appliance)
+- [Post-quantum TLS](#post-quantum-tls)
 - [Architecture](#architecture)
 - [What a commons costs](#what-a-commons-costs)
 - [What TURN costs](#what-turn-costs)
@@ -259,6 +260,40 @@ What it looks like, end to end:
 Two things to know. Lines in `logread` carry two timestamps, logback's and logd's. And the service's
 stop budget (`term_timeout 15`) is sized for a home spool's handful of connections; a router holding
 hundreds needs it raised along with `SPOOL_MAX_CONNS`.
+
+## Post-quantum TLS
+
+Anyone who records a Spool's traffic today can keep the recording until a quantum computer can
+break its key exchange. Message content is sealed end to end and stays out of reach. A classical
+TLS recording would still give up the bearer token in `?k=`, any entitlement ticket, and every scope
+id each client pushed to or subscribed to, which says which conversations met on this Spool and
+when. The hybrid group `X25519MLKEM768` closes that. It runs X25519 and ML-KEM-768 together, so it
+is no weaker than X25519 even if ML-KEM falls. A client that does not offer it gets X25519, so
+nothing breaks.
+
+The daemon speaks plain WebSocket and leaves TLS to the proxy (its JDK 21 cannot offer the group),
+so this is a proxy setting (ADR 2026-12.6tee):
+
+- **Caddy** 2.10 and later offers it by default. The compose overlays' `caddy:2-alpine` was 2.11
+  on 2026-12-04.
+- **nginx.** Both shipped server blocks set
+  `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1`, which needs nginx built with
+  OpenSSL 3.5 or later (`nginx -V`). On an older OpenSSL, such as Debian 12's 3.0, nginx refuses
+  the line and does not start. That is deliberate: the alternative is a proxy that quietly serves
+  classical TLS. Run nginx on a newer OpenSSL (Debian 13, or the
+  `nginx:stable` image), switch to the Caddy config, or delete the line knowing what it costs.
+  OpenWrt 25.12's `libopenssl3` is 3.5.
+- **coturn.** The TURN overlay's pinned `coturn/coturn:4.18.0-alpine` carries OpenSSL 3.5, so
+  `turns:` on 5349 offers the group with no setting.
+
+Check from any machine with OpenSSL 3.5 or later:
+
+```sh
+openssl s_client -connect spool.example.com:443 -groups X25519MLKEM768 -brief </dev/null 2>&1 | grep group
+```
+
+It should print `Negotiated TLS1.3 group: X25519MLKEM768`. A handshake failure means the proxy
+offers only classical groups. Repeat it on `:5349` if you run TURN.
 
 ## Architecture
 
