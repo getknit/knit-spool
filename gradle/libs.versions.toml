@@ -1,21 +1,21 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ktor = "3.6.2"
 kotlinxSerialization = "1.13.0"
 kotlinxCoroutines = "1.11.0"
 logback = "1.6.8"
-sqliteJdbc = "3.54.1.0"
-ktlintPlugin = "14.2.0"
+sqliteJdbc = "3.55.0.0"
+ktlintPlugin = "15.0.1"
 ktlintTool = "1.8.0"
 kover = "0.9.11"
 # native-build-tools: the Gradle side of GraalVM native-image (ADR 2026-11.bxce). Only :daemon:nativeCompile
 # and :daemon:nativeDistTar use it, and only inside the Liberica NIK musl container on an arm64 host.
-graalvmBuildtools = "1.1.20"
+graalvmBuildtools = "1.1.21"
 # detekt's 2.0 line is the first that runs on Gradle 9 (1.23.x caps at Gradle 8.12.1), so an alpha it
 # is — pinned exactly, since the rule set and the config schema can still move between alphas. The
 # plugin id moved to `dev.detekt` with 2.0 (was io.gitlab.arturbosch.detekt). Kept on the same version
 # as the Knit app repo so the two `config/detekt/detekt.yml` overlays read against the same defaults.
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.8"
 
 [libraries]
 kotlinx-serialization-cbor = { module = "org.jetbrains.kotlinx:kotlinx-serialization-cbor", version.ref = "kotlinxSerialization" }
